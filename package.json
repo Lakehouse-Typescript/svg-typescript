@@ -1,0 +1,57 @@
+{
+  "name": "svg-typescript",
+  "version": "0.1.0",
+  "description": "Parse static SVG drawings and export reusable Skia pictures, PNG images, and vector PDFs.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "svg-ts": "./dist/cli.js",
+    "svg-typescript": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "fonts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "npm run build && npm run typecheck && node --test test/*.test.mjs",
+    "demo": "npm run build && node examples/atlas.mjs",
+    "test:package": "node scripts/package.mjs",
+    "format": "prettier --write src scripts test examples/*.mjs package.json tsconfig*.json README.md",
+    "prepack": "npm run build",
+    "test:browser": "npm run build && node scripts/browser.mjs",
+    "link:local": "node scripts/link-local.mjs"
+  },
+  "peerDependencies": {
+    "skia-typescript": ">=0.1",
+    "pdf-typescript": ">=0.1"
+  },
+  "peerDependenciesMeta": {
+    "pdf-typescript": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": ">=20",
+    "pdf-lib": ">=1.17",
+    "playwright": ">=1.50",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  }
+}
