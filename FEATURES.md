@@ -1,0 +1,13 @@
+# SVG TypeScript features
+
+[Build the atlas](README.md#quick-start) and run `npm run demo` from the SVG checkout. The [example](examples/atlas.mjs) turns [one drawing](examples/atlas.svg) into a 1440 × 1800 pixel PNG and a 540 × 675 point PDF.
+
+## Choose an output
+
+- [Parse the artwork](README.md#drawing-api) once with `parseSVG`. Read its intrinsic size and viewBox, then choose a target width, height or pixel scale.
+- Draw directly into a Skia canvas or record a picture for repeated playback. Use `toImage` to inspect pixels and `toPNG` for encoded bytes.
+- Print paths, text outlines and linear gradients as vectors with `toPDF`. For drawings with composited effects, set `rasterScale` to choose the image resolution.
+
+## Work with existing SVG files
+
+The [static SVG guide](README.md#static-svg-support) covers path geometry, nested viewports, local references, gradients and CSS selectors. Use the [command line](README.md#command-line) to inspect dimensions, render a thumbnail or print a page from a file or stream.

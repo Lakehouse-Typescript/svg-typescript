@@ -2,6 +2,22 @@
   "name": "svg-typescript",
   "version": "0.1.0",
   "description": "Parse static SVG drawings and export reusable Skia pictures, PNG images, and vector PDFs.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/svg-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/svg-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/svg-typescript/issues"
+  },
+  "keywords": [
+    "svg",
+    "vector-graphics",
+    "skia",
+    "png",
+    "pdf",
+    "typescript"
+  ],
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -25,6 +41,7 @@
     "examples",
     "fonts",
     "README.md",
+    "FEATURES.md",
     "LICENSE"
   ],
   "scripts": {

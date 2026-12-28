@@ -1,12 +1,14 @@
-# svg-typescript
+# SVG TypeScript — Render static artwork as PNG and PDF
 
 Parse a static SVG once. Draw it into a Skia canvas, replay its vector picture at another size, render a PNG or print a PDF. Every output uses the same geometry, styles and viewport fitting.
+
+Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/svg-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ![Río Azul, an illustrated travel poster with a winding river beneath the mountains](examples/atlas.png)
 
 ## Quick start
 
-Use Node.js 22.22.2 or newer. Install `skia-typescript` alongside `svg-typescript`. Add the optional `pdf-typescript` peer for print output. The three work together as local archives or sibling source checkouts.
+Install `skia-typescript` alongside `svg-typescript`. Add the optional `pdf-typescript` peer for print output. The three work together as local archives or sibling source checkouts. For this example, save a copy of the [atlas drawing](examples/atlas.svg) as `poster.svg`.
 
 ```ts
 import { readFile, writeFile } from "node:fs/promises"
@@ -65,7 +67,7 @@ cat examples/atlas.svg | svg-ts render - - --format png > atlas.png
 - [Paint servers](https://www.w3.org/TR/SVG2/pservers.html) include linear and centered radial gradients, linked stops, spread modes, bounding-box coordinates and gradient transforms.
 - The [style cascade](https://www.w3.org/TR/SVG2/styling.html) includes presentation attributes, inline declarations, inheritance, currentColor, embedded rules for type, class, ID, universal and root selectors, descendant and child combinators, selector lists and importance.
 
-The parser handles standalone XML with local fragment references. It rejects document types, scripts, foreign objects and image elements. Styles use the static selector subset above. The caller supplies any external font bytes. Markup is capped at 8 Mi characters, 25,000 elements and 128 levels of nesting. Each draw allows 100,000 visits, 500,000 path commands and 32,768 text characters. Raster output and PDF fallback each have a 16-megapixel budget.
+Use standalone XML with local fragment references and the static selectors above. Keep document types, scripts, foreign objects and image elements out of the SVG so it passes validation. Supply external font bytes through `fontData`. Each document can contain up to 8 Mi characters, 25,000 elements and 128 levels of nesting. Each draw allows 100,000 visits, 500,000 path commands and 32,768 text characters. Raster output and PDF fallback each have a 16-megapixel budget.
 
 ## Verification
 
