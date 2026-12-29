@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { isArrayBuffer, isUint8Array } from "node:util/types"
 import {
   compileSVG,
   Typeface,
@@ -8,6 +9,23 @@ import {
   type SVGOptions,
   type SVGScene,
 } from "skia-typescript"
+
+/** XML text, UTF-8 bytes, or UTF-16 bytes with a byte-order mark. */
+export type SVGSource = string | Uint8Array | ArrayBuffer
+
+function markup(source: SVGSource) {
+  if (typeof source === "string") return source
+  const bytes = isArrayBuffer(source) ? new Uint8Array(source) : source
+  if (!isUint8Array(bytes)) throw new TypeError("Expected SVG text, Uint8Array or ArrayBuffer")
+  const bom = (bytes[0] << 8) | bytes[1]
+  const encoding = bom === 0xfeff ? "utf-16be" : bom === 0xfffe ? "utf-16le" : "utf-8"
+  // Bound input before allocating the decoded string. Skia applies the exact
+  // character limit after decoding, including for multibyte text.
+  const limit = 8 * 1024 * 1024
+  if (bytes.byteLength > (encoding === "utf-8" ? 3 * limit + 3 : 2 * limit + 2))
+    throw new RangeError("SVG markup exceeds 8 Mi characters")
+  return new TextDecoder(encoding, { fatal: true }).decode(bytes)
+}
 
 export interface RenderOptions {
   width?: number
@@ -26,8 +44,17 @@ export interface PDFOptions extends RenderOptions {
 }
 
 let fallbackFace: Typeface | undefined
+const faces = new WeakMap<Uint8Array, { bytes: Buffer; face: Typeface }>()
 function typeface(data?: Uint8Array) {
-  if (data) return Typeface.fromData(data)
+  if (data) {
+    const cached = faces.get(data)
+    if (cached?.bytes.equals(data)) return cached.face
+    // A caller can refill the same buffer between preview and print.
+    const bytes = Buffer.from(data)
+    const face = Typeface.fromData(bytes)
+    faces.set(data, { bytes, face })
+    return face
+  }
   return (fallbackFace ??= Typeface.fromData(
     readFileSync(new URL("../fonts/LiberationSans-Regular.ttf", import.meta.url)),
   ))
@@ -36,8 +63,8 @@ function typeface(data?: Uint8Array) {
 /** A reusable drawing with intrinsic dimensions in CSS pixels. */
 export class SVGDocument {
   readonly #scene: SVGScene
-  constructor(source: string) {
-    this.#scene = compileSVG(source)
+  constructor(source: SVGSource) {
+    this.#scene = compileSVG(markup(source))
   }
   get width() {
     return this.#scene.width
@@ -84,6 +111,6 @@ export class SVGDocument {
   }
 }
 
-export function parseSVG(source: string): SVGDocument {
+export function parseSVG(source: SVGSource): SVGDocument {
   return new SVGDocument(source)
 }

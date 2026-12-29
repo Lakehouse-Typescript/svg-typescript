@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import { pathToFileURL } from "node:url"
 import { PDFDocument } from "pdf-lib"
 import { Image } from "skia-typescript"
 
@@ -64,7 +65,19 @@ try {
   const description = JSON.parse(run(bin("svg-ts"), ["inspect", input]))
   assert.equal(description.width, 720)
   const png = run(bin("svg-typescript"), ["render", "-", "-", "--height", "750"], readFileSync(input))
-  assert.deepEqual(png, readFileSync(join(examples, "atlas.png")))
+  const entry = pathToFileURL(join(cwd, "node_modules/svg-typescript/dist/index.js"))
+  const { parseSVG } = await import(entry.href)
+  const api = parseSVG(readFileSync(input)).toPNG({ height: 750 })
+  assert.ok(png.equals(api), "Packed CLI and API produced different PNG bytes")
+  // PNG encoders can choose different compression for identical pixels.
+  // Keep diagnostics bounded even for a full-size image.
+  const actual = Image.fromEncoded(png)
+  const expected = Image.fromEncoded(readFileSync(join(examples, "atlas.png")))
+  assert.deepEqual([actual.width, actual.height], [expected.width, expected.height])
+  assert.ok(
+    Buffer.from(actual.readPixels()).equals(Buffer.from(expected.readPixels())),
+    "Atlas pixels differ",
+  )
   const pdf = await PDFDocument.load(run(bin("svg-ts"), ["print", input, "-", "--vector-only"]))
   assert.deepEqual(pdf.getPage(0).getSize(), { width: 540, height: 675 })
   run(process.execPath, [join(examples, "atlas.mjs")])

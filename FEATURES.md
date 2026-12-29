@@ -5,6 +5,8 @@
 ## Choose an output
 
 - [Parse the artwork](README.md#drawing-api) once with `parseSVG`. Read its intrinsic size and viewBox, then choose a target width, height or pixel scale.
+- Pass XML text, a file buffer, a `Uint8Array` slice or a response `ArrayBuffer` directly to `parseSVG`. The library and CLI read UTF-8 and byte-order-marked UTF-16 in either byte order.
+- Reuse the same `fontData` buffer across previews and PDF output. The renderer shares the parsed typeface while the bytes match and picks up changes when the buffer is refilled.
 - Draw directly into a Skia canvas or record a picture for repeated playback. Use `toImage` to inspect pixels and `toPNG` for encoded bytes.
 - Print paths, text outlines and linear gradients as vectors with `toPDF`. For drawings with composited effects, set `rasterScale` to choose the image resolution.
 

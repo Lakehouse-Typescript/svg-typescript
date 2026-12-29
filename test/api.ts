@@ -1,10 +1,12 @@
-import { SVGDocument, parseSVG, type PDFOptions, type RenderOptions } from "svg-typescript"
+import { SVGDocument, parseSVG, type PDFOptions, type RenderOptions, type SVGSource } from "svg-typescript"
 import { Surface, type Image, type Picture } from "skia-typescript"
 
 const svg: SVGDocument = parseSVG(
   '<svg viewBox="0 0 20 10"><rect width="20" height="10" fill="#00b658"/><text x="1" y="8" font-size="6">Hi</text></svg>',
 )
 const output: RenderOptions = { width: 40, scale: 2, background: "white" }
+const input = Uint8Array.from([60, 115, 118, 103, 47, 62]) satisfies SVGSource
+if (new SVGDocument(input.buffer).width !== parseSVG(input).width) throw new Error("Unexpected viewport")
 const picture: Picture = svg.toPicture(output)
 const image: Image = svg.toImage(output)
 const data: Uint8Array = svg.toPNG()

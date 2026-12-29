@@ -1,6 +1,6 @@
-# SVG TypeScript — Render static artwork as PNG and PDF
+# SVG TypeScript
 
-Parse a static SVG once. Draw it into a Skia canvas, replay its vector picture at another size, render a PNG or print a PDF. Every output uses the same geometry, styles and viewport fitting.
+Parse a static SVG once and draw it at several sizes. Use the same artwork on a Skia canvas, in a PNG or in a vector PDF.
 
 Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/svg-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
@@ -8,7 +8,21 @@ Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com
 
 ## Quick start
 
-Install `skia-typescript` alongside `svg-typescript`. Add the optional `pdf-typescript` peer for print output. The three work together as local archives or sibling source checkouts. For this example, save a copy of the [atlas drawing](examples/atlas.svg) as `poster.svg`.
+The [atlas example](examples/atlas.mjs) uses three repositories side by side. Run these commands from their parent directory. Skia builds first because both the PDF and SVG packages use it.
+
+```sh
+(cd skia-typescript && npm ci && npm run build)
+(cd pdf-typescript && npm ci && npm run link:local && npm run build)
+(cd svg-typescript && npm ci && npm run link:local && npm test && npm run demo)
+```
+
+In `svg-typescript/build/`, open `atlas.png` and `atlas.pdf`. The [same drawing](examples/atlas.svg) fills a 1440 × 1800 pixel image and a 540 × 675 point PDF page.
+
+## Render your own files
+
+For a separate application, install local archives of `svg-typescript` and `skia-typescript`. Include `pdf-typescript` for PDF output.
+
+To try both formats in the SVG repository, copy the [atlas drawing](examples/atlas.svg) to `poster.svg` in the repository root. Save the code as `render.mjs` there and run `node render.mjs`.
 
 ```ts
 import { readFile, writeFile } from "node:fs/promises"
@@ -20,15 +34,7 @@ await writeFile("poster.png", art.toPNG({ width: 480, scale: 2 }))
 await writeFile("poster.pdf", await art.toPDF({ fallback: "error" }))
 ```
 
-For sibling checkouts, build the packages in dependency order, starting in the parent directory.
-
-```sh
-(cd skia-typescript && npm ci && npm run build)
-(cd pdf-typescript && npm ci && npm run link:local && npm run build)
-(cd svg-typescript && npm ci && npm run link:local && npm test && npm run demo)
-```
-
-The [atlas example](examples/atlas.mjs) creates a 1440 × 1800 PNG and a 540 × 675 point vector PDF from the [original drawing](examples/atlas.svg).
+The script prints the original size and viewBox, then writes `poster.png` and `poster.pdf`. The PNG is 960 pixels wide because `scale: 2` doubles the requested width of 480.
 
 ## Drawing API
 
@@ -42,15 +48,22 @@ The [atlas example](examples/atlas.mjs) creates a 1440 × 1800 PNG and a 540 × 
 | `toPNG(options)`        | Encode the drawing as PNG bytes.                                              |
 | `await toPDF(options)`  | Print one page at 96 CSS pixels per inch.                                     |
 
-All options are optional. Set `width` or `height` to preserve the intrinsic ratio. Specify both to fit the viewBox using the SVG's `preserveAspectRatio` alignment and meet, slice or none behavior. The `scale` multiplier applies after sizing. Raster dimensions round to the nearest pixel. Supply a CSS `background` color for an opaque canvas.
+### Size the drawing
 
-Text uses Liberation Sans Regular, distributed under the [SIL Open Font License](fonts/OFL.txt). Pass `fontData` as a Uint8Array of TrueType, OpenType or WOFF bytes for another typeface. Text is converted into glyph outlines, so the print result travels with the artwork.
+- Use the intrinsic size by default, or set `width` or `height` to keep the original aspect ratio.
+- Set both dimensions to fit the viewBox according to the SVG’s `preserveAspectRatio` setting (`meet`, `slice` or `none`).
+- Apply `scale` after sizing. Raster dimensions round to the nearest pixel.
+- Supply a CSS `background` color for an opaque canvas.
+
+### Choose fonts and PDF output
+
+The default font is Liberation Sans Regular, distributed under the [SIL Open Font License](fonts/OFL.txt). To choose another font, pass its TrueType, OpenType or WOFF bytes as a `Uint8Array` in `fontData`. The PDF stores the letters as outlines, so they keep their shape on other machines.
 
 For PDF output, paths, solid fills, clamped linear gradient fills, glyph outlines, affine transforms and intersecting clips remain vector. The default `fallback: "raster"` composites effects such as group opacity and radial gradients into one image. Set `rasterScale` to control its resolution, `fallback: "error"` to require vector playback and `title` to set the document title.
 
 ## Command line
 
-Both `svg-ts` and `svg-typescript` support input and output streams using a dash. Run `svg-ts --help` for all options.
+Use `svg-ts` or `svg-typescript` on the command line. In the last command, the first `-` reads SVG from standard input and the second writes PNG to standard output. Run `svg-ts --help` for all options.
 
 ```sh
 svg-ts inspect examples/atlas.svg
@@ -67,7 +80,13 @@ cat examples/atlas.svg | svg-ts render - - --format png > atlas.png
 - [Paint servers](https://www.w3.org/TR/SVG2/pservers.html) include linear and centered radial gradients, linked stops, spread modes, bounding-box coordinates and gradient transforms.
 - The [style cascade](https://www.w3.org/TR/SVG2/styling.html) includes presentation attributes, inline declarations, inheritance, currentColor, embedded rules for type, class, ID, universal and root selectors, descendant and child combinators, selector lists and importance.
 
-Use standalone XML with local fragment references and the static selectors above. Keep document types, scripts, foreign objects and image elements out of the SVG so it passes validation. Supply external font bytes through `fontData`. Each document can contain up to 8 Mi characters, 25,000 elements and 128 levels of nesting. Each draw allows 100,000 visits, 500,000 path commands and 32,768 text characters. Raster output and PDF fallback each have a 16-megapixel budget.
+Use standalone XML with local fragment references and the static selectors above. For input that contains document type declarations, scripts, foreign objects or image elements, export a static copy with those parts removed. Supply external font bytes through `fontData`.
+
+| Scope                         | Capacity                                                         |
+| ----------------------------- | ---------------------------------------------------------------- |
+| Document                      | 8 Mi characters, 25,000 elements and 128 levels of nesting       |
+| Draw call                     | 100,000 visits, 500,000 path commands and 32,768 text characters |
+| Raster output or PDF fallback | 16 megapixels each                                               |
 
 ## Verification
 

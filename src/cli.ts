@@ -3,9 +3,10 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
 import { parseSVG, type PDFOptions } from "./index.js"
 
-const usage = `svg-ts inspect INPUT
-svg-ts render INPUT OUTPUT [--format png|pdf]
-svg-ts print INPUT OUTPUT
+const usage = `Usage:
+  svg-ts inspect INPUT
+  svg-ts render INPUT OUTPUT [--format png|pdf]
+  svg-ts print INPUT OUTPUT
 
 Use - for standard input or output. PDF export uses pdf-typescript.
 
@@ -15,7 +16,11 @@ Use - for standard input or output. PDF export uses pdf-typescript.
   --background COLOR  CSS color behind the drawing
   --font PATH         TrueType, OpenType or WOFF font
   --vector-only       require vector PDF playback
-  --help              show usage
+  -h, --help          show usage
+  --version           print the installed version
+
+Example:
+  svg-ts render logo.svg logo.png --width 512
 `
 function numberOption(name: string, value?: string) {
   if (value === undefined) return undefined
@@ -24,6 +29,10 @@ function numberOption(name: string, value?: string) {
   return n
 }
 async function main() {
+  if (process.argv.length === 3 && process.argv[2] === "--version") {
+    console.log(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version)
+    return
+  }
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
@@ -47,7 +56,7 @@ async function main() {
     positionals.length !== (command === "inspect" ? 2 : 3)
   )
     throw new Error(usage)
-  const document = parseSVG(readFileSync(input === "-" ? 0 : input, "utf8"))
+  const document = parseSVG(readFileSync(input === "-" ? 0 : input))
   if (command === "inspect") {
     const { width, height, viewBox, hasText } = document
     console.log(JSON.stringify({ width, height, viewBox, hasText }))
@@ -70,6 +79,10 @@ async function main() {
   else writeFileSync(output, bytes)
 }
 main().catch((error) => {
-  console.error(error.message)
+  let message = error instanceof Error ? error.message : String(error)
+  if (error instanceof TypeError && "code" in error && String(error.code).startsWith("ERR_PARSE_ARGS_")) {
+    message = `${message.split(". To specify a positional argument")[0]}\nRun svg-ts --help for usage.`
+  }
+  console.error(message)
   process.exitCode = 1
 })
