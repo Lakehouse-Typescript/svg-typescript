@@ -53,6 +53,7 @@
     "format": "prettier --write src scripts test examples/*.mjs package.json tsconfig*.json README.md",
     "prepack": "npm run build",
     "test:browser": "npm run build && node scripts/browser.mjs",
+    "prepare": "node scripts/link-local.mjs --if-available",
     "link:local": "node scripts/link-local.mjs",
     "lint": "node scripts/lint.mjs",
     "lint:folders": "node scripts/lint.mjs --folders",

@@ -12,11 +12,13 @@ The [atlas example](examples/atlas.mjs) uses three repositories side by side. Ru
 
 ```sh
 (cd skia-typescript && npm ci && npm run build)
-(cd pdf-typescript && npm ci && npm run link:local && npm run build)
-(cd svg-typescript && npm ci && npm run link:local && npm test && npm run demo)
+(cd pdf-typescript && npm ci && npm run build)
+(cd svg-typescript && npm ci && npm test && npm run demo)
 ```
 
 In `svg-typescript/build/`, open `atlas.png` and `atlas.pdf`. The [same drawing](examples/atlas.svg) fills a 1440 × 1800 pixel image and a 540 × 675 point PDF page.
+
+Both `npm ci` and `npm install` link built sibling packages automatically. If you build a sibling later or use `--ignore-scripts`, run `npm run link:local` in each project that uses it.
 
 ## Render your own files
 
