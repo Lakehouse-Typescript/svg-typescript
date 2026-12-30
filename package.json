@@ -53,7 +53,10 @@
     "format": "prettier --write src scripts test examples/*.mjs package.json tsconfig*.json README.md",
     "prepack": "npm run build",
     "test:browser": "npm run build && node scripts/browser.mjs",
-    "link:local": "node scripts/link-local.mjs"
+    "link:local": "node scripts/link-local.mjs",
+    "lint": "node scripts/lint.mjs",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix"
   },
   "peerDependencies": {
     "skia-typescript": ">=0.1",
@@ -66,6 +69,7 @@
   },
   "devDependencies": {
     "@types/node": ">=20",
+    "oxlint": ">=1.95.0",
     "pdf-lib": ">=1.17",
     "playwright": ">=1.50",
     "prettier": ">=3",
