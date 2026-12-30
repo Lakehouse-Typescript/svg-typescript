@@ -3,10 +3,13 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
 import { parseSVG, type PDFOptions } from "./index.js"
 
+const invokedName = process.argv[1]?.split(/[\\/]/).pop()
+const cliName = invokedName === "svg-typescript" ? invokedName : "svg-ts"
+
 const usage = `Usage:
-  svg-ts inspect INPUT
-  svg-ts render INPUT OUTPUT [--format png|pdf]
-  svg-ts print INPUT OUTPUT
+  ${cliName} inspect INPUT
+  ${cliName} render INPUT OUTPUT [--format png|pdf]
+  ${cliName} print INPUT OUTPUT
 
 Use - for standard input or output. PDF export uses pdf-typescript.
 
@@ -20,7 +23,7 @@ Use - for standard input or output. PDF export uses pdf-typescript.
   --version           print the installed version
 
 Example:
-  svg-ts render logo.svg logo.png --width 512
+  ${cliName} render logo.svg logo.png --width 512
 `
 function numberOption(name: string, value?: string) {
   if (value === undefined) return undefined
@@ -81,7 +84,7 @@ async function main() {
 main().catch((error) => {
   let message = error instanceof Error ? error.message : String(error)
   if (error instanceof TypeError && "code" in error && String(error.code).startsWith("ERR_PARSE_ARGS_")) {
-    message = `${message.split(". To specify a positional argument")[0]}\nRun svg-ts --help for usage.`
+    message = `${message.split(". To specify a positional argument")[0]}\nRun ${cliName} --help for usage.`
   }
   console.error(message)
   process.exitCode = 1

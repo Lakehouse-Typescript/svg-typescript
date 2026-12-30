@@ -2,7 +2,7 @@
 
 Parse a static SVG once and draw it at several sizes. Use the same artwork on a Skia canvas, in a PNG or in a vector PDF.
 
-Node.js 22.22.2+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/svg-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.22.2+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/svg-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ![Río Azul, an illustrated travel poster with a winding river beneath the mountains](examples/atlas.png)
 
@@ -71,6 +71,8 @@ svg-ts render examples/atlas.svg atlas.png --width 720 --scale 2
 svg-ts print examples/atlas.svg atlas.pdf --vector-only
 cat examples/atlas.svg | svg-ts render - - --format png > atlas.png
 ```
+
+From the SVG checkout, run `node dist/cli.js inspect examples/atlas.svg` to inspect the drawing before choosing an output width. Run `node dist/cli.js --version` for the build number.
 
 ## Static SVG support
 
