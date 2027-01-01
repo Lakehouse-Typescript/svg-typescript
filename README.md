@@ -2,7 +2,7 @@
 
 Parse a static SVG once and draw it at several sizes. Use the same artwork on a Skia canvas, in a PNG or in a vector PDF.
 
-Node.js 22.22.2+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/svg-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.22.2+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/svg-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ![Río Azul, an illustrated travel poster with a winding river beneath the mountains](examples/atlas.png)
 
@@ -20,9 +20,28 @@ In `svg-typescript/build/`, open `atlas.png` and `atlas.pdf`. The [same drawing]
 
 Both `npm ci` and `npm install` link built sibling packages automatically. If you build a sibling later or use `--ignore-scripts`, run `npm run link:local` in each project that uses it.
 
-## Render your own files
+## Install from source
 
-For a separate application, install local archives of `svg-typescript` and `skia-typescript`. Include `pdf-typescript` for PDF output.
+Clone [Skia](https://github.com/Lakehouse-Typescript/skia-typescript) alongside `svg-typescript`. From their parent directory, pack both libraries and render a circle in a temporary app.
+
+```sh
+app=$(mktemp -d)
+for repo in skia-typescript svg-typescript; do
+  (cd "$repo" && npm install && npm pack --silent --pack-destination "$app")
+done
+npm --prefix "$app" install "$app"/*.tgz
+cd "$app"
+node --input-type=module <<'JS'
+import { parseSVG } from "svg-typescript"
+
+const art = parseSVG('<svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="coral"/></svg>')
+console.log(art.toImage().getPixel(8, 8))
+JS
+```
+
+The example prints `[ 255, 127, 80, 255 ]`, the RGBA values at the center of the coral circle. For PDF output, clone [PDF TypeScript](https://github.com/Lakehouse-Typescript/pdf-typescript) alongside the others and add `pdf-typescript` between `skia-typescript` and `svg-typescript` in the loop.
+
+## Render your own files
 
 To try both formats in the SVG repository, copy the [atlas drawing](examples/atlas.svg) to `poster.svg` in the repository root. Save the code as `render.mjs` there and run `node render.mjs`.
 

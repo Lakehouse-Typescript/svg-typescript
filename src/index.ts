@@ -10,6 +10,8 @@ import {
   type SVGScene,
 } from "skia-typescript"
 
+export type { DrawingContext, Image, Picture, Rect } from "skia-typescript"
+
 /** XML text, UTF-8 bytes, or UTF-16 bytes with a byte-order mark. */
 export type SVGSource = string | Uint8Array | ArrayBuffer
 
