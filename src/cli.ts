@@ -20,7 +20,7 @@ Use - for standard input or output. PDF export uses pdf-typescript.
   --font PATH         TrueType, OpenType or WOFF font
   --vector-only       require vector PDF playback
   -h, --help          show usage
-  --version           print the installed version
+  --version           Print the installed version
 
 Example:
   ${cliName} render logo.svg logo.png --width 512

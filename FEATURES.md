@@ -1,5 +1,7 @@
 # SVG TypeScript features
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line)
+
 [Build the atlas](README.md#quick-start) and run `npm run demo` from the SVG checkout. The [example](examples/atlas.mjs) turns [one drawing](examples/atlas.svg) into a 1440 × 1800 pixel PNG and a 540 × 675 point PDF.
 
 ## Choose an output

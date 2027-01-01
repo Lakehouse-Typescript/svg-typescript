@@ -22,6 +22,17 @@ Both `npm ci` and `npm install` link built sibling packages automatically. If yo
 
 ## Install from source
 
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `svg-ts`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+### Test the npm archive
+
 Clone [Skia](https://github.com/Lakehouse-Typescript/skia-typescript) alongside `svg-typescript`. From their parent directory, pack both libraries and render a circle in a temporary app.
 
 ```sh

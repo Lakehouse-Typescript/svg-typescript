@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { parseSVG } from "svg-typescript"
 
