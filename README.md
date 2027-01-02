@@ -1,4 +1,4 @@
-# SVG TypeScript
+# SVG TypeScript - Render SVG drawings as PNG images and vector PDFs
 
 Parse a static SVG once and draw it at several sizes. Use the same artwork on a Skia canvas, in a PNG or in a vector PDF.
 
